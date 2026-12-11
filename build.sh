@@ -2,7 +2,7 @@
 # Compila MemoryMonitor.app (binario universal arm64 + x86_64) y opcionalmente el zip de release.
 set -e
 cd "$(dirname "$0")"
-VERSION="${VERSION:-1.1.0}"
+VERSION="${VERSION:-1.2.0}"
 APP="build/MemoryMonitor.app"
 rm -rf build
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"

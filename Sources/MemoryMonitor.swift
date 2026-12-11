@@ -204,51 +204,14 @@ struct UsageBar: View {
     }
 }
 
-// MARK: - Ventana y app
+// MARK: - App de barra de menús
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    var panel: NSPanel!
     var statusItem: NSStatusItem!
     let model = MemModel()
     let defaults = UserDefaults.standard
 
     func applicationDidFinishLaunching(_ note: Notification) {
-        let host = NSHostingView(rootView: MemView(model: model))
-        host.frame.size = host.fittingSize
-
-        let blur = NSVisualEffectView(frame: NSRect(origin: .zero, size: host.fittingSize))
-        blur.material = .hudWindow
-        blur.blendingMode = .behindWindow
-        blur.state = .active
-        blur.wantsLayer = true
-        blur.layer?.cornerRadius = 14
-        blur.layer?.masksToBounds = true
-        blur.addSubview(host)
-
-        panel = NSPanel(contentRect: blur.frame,
-                        styleMask: [.borderless, .nonactivatingPanel],
-                        backing: .buffered, defer: false)
-        panel.contentView = blur
-        panel.isOpaque = false
-        panel.backgroundColor = .clear
-        panel.hasShadow = true
-        panel.isMovableByWindowBackground = true
-        panel.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
-        panel.hidesOnDeactivate = false
-        applyLevel()
-
-        if let saved = defaults.string(forKey: "origin") {
-            panel.setFrameOrigin(NSPointFromString(saved))
-        } else if let screen = NSScreen.main {
-            let f = screen.visibleFrame
-            panel.setFrameOrigin(NSPoint(x: f.maxX - blur.frame.width - 20, y: f.maxY - blur.frame.height - 20))
-        }
-        NotificationCenter.default.addObserver(forName: NSWindow.didMoveNotification, object: panel, queue: .main) { [weak self] _ in
-            guard let self else { return }
-            self.defaults.set(NSStringFromPoint(self.panel.frame.origin), forKey: "origin")
-        }
-        if showPanel { panel.orderFrontRegardless() }
-
         // Barra de menús: mini gráfico + texto en vivo, clic = popover, clic derecho = menú
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         if let button = statusItem.button {
@@ -270,11 +233,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let popover = NSPopover()
     var menu = NSMenu()
     var cancellable: AnyCancellable?
-
-    var showPanel: Bool {
-        get { defaults.object(forKey: "showPanel") as? Bool ?? true }
-        set { defaults.set(newValue, forKey: "showPanel") }
-    }
 
     var showText: Bool {
         get { defaults.object(forKey: "showText") as? Bool ?? true }
@@ -330,45 +288,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    var onTop: Bool {
-        get { defaults.object(forKey: "onTop") as? Bool ?? true }
-        set { defaults.set(newValue, forKey: "onTop") }
-    }
-
-    func applyLevel() {
-        panel.level = onTop ? .floating
-                            : NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopIconWindow)) + 1)
-    }
-
     func rebuildMenu() {
         let menu = NSMenu()
-        let show = NSMenuItem(title: "Widget flotante", action: #selector(toggleVisible), keyEquivalent: "")
-        show.state = showPanel ? .on : .off
-        let top = NSMenuItem(title: "Widget siempre encima", action: #selector(toggleTop), keyEquivalent: "")
-        top.state = onTop ? .on : .off
         let text = NSMenuItem(title: "Mostrar GB en la barra", action: #selector(toggleText), keyEquivalent: "")
         text.state = showText ? .on : .off
         let am = NSMenuItem(title: "Abrir Monitor de Actividad", action: #selector(openAM), keyEquivalent: "")
         let quit = NSMenuItem(title: "Salir", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
-        [show, top, text, am].forEach { $0.target = self; menu.addItem($0) }
+        [text, am].forEach { $0.target = self; menu.addItem($0) }
         menu.addItem(.separator())
         menu.addItem(quit)
         self.menu = menu
-        panel.contentView?.subviews.first?.menu = menu
-    }
-
-    @objc func toggleVisible() {
-        showPanel.toggle()
-        showPanel ? panel.orderFrontRegardless() : panel.orderOut(nil)
-        rebuildMenu()
     }
 
     @objc func toggleText() {
         showText.toggle(); updateStatusItem(); rebuildMenu()
-    }
-
-    @objc func toggleTop() {
-        onTop.toggle(); applyLevel(); rebuildMenu()
     }
 
     @objc func openAM() {

@@ -1,11 +1,10 @@
 # MemoryMonitor
 
-Widget de memoria en tiempo real para macOS, al estilo de la pestaña **Memoria** del Monitor de Actividad.
+Monitor de memoria en tiempo real para la barra de menús de macOS, al estilo de la pestaña **Memoria** del Monitor de Actividad.
 
 - **Barra de menús:** mini gráfico de presión de memoria (verde / amarillo / rojo) y memoria usada en GB.
   - Clic izquierdo: popover con el detalle completo.
   - Clic derecho: menú de opciones.
-- **Widget flotante** (opcional): ventana translúcida arrastrable, visible en todos los escritorios. Puede quedar siempre encima o pegada al escritorio.
 - Datos que muestra: presión de memoria (historial de 90 s), memoria física, memoria usada, archivos en caché, swap usado, memoria de apps, memoria con cable y memoria comprimida.
 - Se actualiza cada segundo. Sin icono en el Dock.
 
