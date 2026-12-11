@@ -32,6 +32,8 @@ Solo necesitas las Command Line Tools de Xcode (`xcode-select --install`):
 ./build.sh --zip    # además genera build/MemoryMonitor-<versión>.zip
 ```
 
+El icono está en `Resources/icon-1024.png` y se genera con `swift Tools/make-icon.swift Resources/icon-1024.png`.
+
 ## Cómo se calculan los valores
 
 | Valor | Fórmula (páginas de `host_statistics64`) |
@@ -43,3 +45,7 @@ Solo necesitas las Command Line Tools de Xcode (`xcode-select --install`):
 | Archivos en caché | `external_page_count + purgeable_count` |
 | Swap usado | `sysctl vm.swapusage` |
 | Presión | `100 − kern.memorystatus_level`; el color sale de `kern.memorystatus_vm_pressure_level` |
+
+## Licencia
+
+[MIT](LICENSE) © 2026 johnlobo

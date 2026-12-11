@@ -2,10 +2,20 @@
 # Compila MemoryMonitor.app (binario universal arm64 + x86_64) y opcionalmente el zip de release.
 set -e
 cd "$(dirname "$0")"
-VERSION="${VERSION:-1.0.0}"
+VERSION="${VERSION:-1.1.0}"
 APP="build/MemoryMonitor.app"
 rm -rf build
-mkdir -p "$APP/Contents/MacOS"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+
+# Icono: Resources/icon-1024.png (regenerar con: swift Tools/make-icon.swift Resources/icon-1024.png)
+ICONSET="build/AppIcon.iconset"
+mkdir -p "$ICONSET"
+for sz in 16 32 128 256 512; do
+  sips -z $sz $sz Resources/icon-1024.png --out "$ICONSET/icon_${sz}x${sz}.png" >/dev/null
+  sips -z $((sz*2)) $((sz*2)) Resources/icon-1024.png --out "$ICONSET/icon_${sz}x${sz}@2x.png" >/dev/null
+done
+iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
+rm -rf "$ICONSET"
 for arch in arm64 x86_64; do
   swiftc -O -swift-version 5 -target "$arch-apple-macos13.0" \
     -o "build/MemoryMonitor-$arch" Sources/MemoryMonitor.swift
@@ -20,6 +30,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleDisplayName</key><string>MemoryMonitor</string>
   <key>CFBundleIdentifier</key><string>io.github.johnlobo.memorymonitor</string>
   <key>CFBundleExecutable</key><string>MemoryMonitor</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>$VERSION</string>
   <key>CFBundleVersion</key><string>$VERSION</string>
