@@ -48,7 +48,12 @@ enum MemReader {
             s.wired = UInt64(stats.wire_count) * page
             s.compressed = UInt64(stats.compressor_page_count) * page
             s.cached = (external + purgeable) * page
-            s.used = s.app + s.wired + s.compressed
+            // Como el Monitor de Actividad: todo lo que no es caché de archivos ni páginas especulativas.
+            // Incluye memoria que el sistema no clasifica (reservas del núcleo/GPU), por eso es mayor
+            // que apps + con cable + comprimida.
+            let speculative = UInt64(stats.speculative_count) * page
+            let notUsed = s.cached + speculative
+            s.used = s.total > notUsed ? s.total - notUsed : s.app + s.wired + s.compressed
         }
 
         var swap = xsw_usage()

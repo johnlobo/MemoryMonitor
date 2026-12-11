@@ -40,7 +40,7 @@ El icono está en `Resources/icon-1024.png` y se genera con `swift Tools/make-ic
 | Memoria de apps | `internal_page_count − purgeable_count` |
 | Memoria con cable | `wire_count` |
 | Comprimida | `compressor_page_count` |
-| Memoria usada | apps + con cable + comprimida |
+| Memoria usada | memoria física − archivos en caché − `speculative_count` (igual que el Monitor de Actividad; incluye memoria reservada por el sistema, por eso supera a apps + con cable + comprimida) |
 | Archivos en caché | `external_page_count + purgeable_count` |
 | Swap usado | `sysctl vm.swapusage` |
 | Presión | `100 − kern.memorystatus_level`; el color sale de `kern.memorystatus_vm_pressure_level` |
